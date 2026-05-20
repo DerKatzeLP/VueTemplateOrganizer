@@ -184,7 +184,7 @@ function getAttributeSortPriority(attributeName) {
  * Sorts node attributes according to configuration.
  * @param {Object} node - DOM node to process
  */
-function sortNodeAttributes(node) {
+function sortNodeAttributes(vueFileName, node) {
   if (node.nodeType !== NODE_TYPE_ELEMENT) return
 
   const sortedAttributes = Object.keys(node.attribs)
@@ -202,7 +202,7 @@ function sortNodeAttributes(node) {
 
   // Recursively sort child nodes
   if (node.children) {
-    node.children.forEach(sortNodeAttributes)
+    node.children.forEach((innerNode) => sortNodeAttributes(vueFileName, innerNode))
   }
 }
 
@@ -222,6 +222,12 @@ function processAttribute(node, name, value) {
   } else if (name.startsWith('#')) {
     node.attribs['temp-slot'] = name.slice(1) + (value ? `="${value}"` : '')
   } else {
+    if (!value || value == '') {
+      console.log(
+        `⚠️ Deleted Key without value name: ${name} | value: ${value} in File ${vueFileName}`
+      )
+      return
+    }
     node.attribs[name] = value
   }
 }
@@ -245,11 +251,11 @@ function applyPostProcessing(template) {
  * @param {string} template - Template to sort
  * @returns {string} Sorted template
  */
-export function sortElementAttributes(template) {
+export function sortElementAttributes(vueFileName, template) {
   if (!config.sortVueFiles) return template
 
   const dom = parseTemplate(template)
-  dom.forEach(sortNodeAttributes)
+  dom.forEach((innerNode) => sortNodeAttributes(vueFileName, innerNode))
 
   const templateResult = render(dom, {
     selfClosingTags: true,
@@ -299,7 +305,7 @@ async function replaceTemplateInVueSFC(filePath, vueFileName = 'xyz.vue') {
       return
     }
 
-    const sortedTemplateContent = sortElementAttributes(templateInfo.content)
+    const sortedTemplateContent = sortElementAttributes(vueFileName, templateInfo.content)
 
     htmlContent =
       htmlContent.substring(0, templateInfo.start) +
