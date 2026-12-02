@@ -1,14 +1,14 @@
-# VueTemplateOrganizer v1.3.2
+# VueTemplateOrganizer v1.3.3
 
 ## 🐛 Fixes
 
-- **Preserve attributes without values.** Vue templates with attributes such as `disabled` or `v-else` are now
-  sorted without removing those attributes or failing with `vueFileName is not defined`.
-- **Report processing failures correctly.** If a file or directory cannot be processed, the organizer continues where
-  possible and exits with code `1` instead of reporting success. Changes already written are kept.
+- **Keep self-closing components self-closing.** Tags such as `<Card :loadingState="loading" />` no longer expand to
+  opening and closing tag pairs when attributes are sorted.
+- **Preserve explicitly empty attribute values.** `title=""` no longer becomes bare `title`. Attributes that were
+  already bare, such as `disabled` and `v-else`, stay bare.
 
 ## 📦 Upgrade
 
 ```bash
-npm install --save-dev @derkatzelp/vuetemplateorganizer@1.3.2
+npm install --save-dev @derkatzelp/vuetemplateorganizer@1.3.3
 ```

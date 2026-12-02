@@ -88,10 +88,10 @@ With the order above, `v-if` comes first, followed by `@click` and `class`:
 
 - The organizer recognizes a plain `<template>` opening tag. It does not recognize top-level template tags with
   attributes, such as `<template lang="pug">`.
-- Serialization can normalize formatting, for example by expanding self-closing component tags. The organizer only
-  replaces the content between the template tags; scripts and styles are not reformatted.
-- Empty or valueless attributes, such as `disabled` or `v-else`, are retained. Empty values may be serialized without
-  `=""`.
+- Self-closing component tags stay self-closing. Serialization can still normalize formatting, such as spacing
+  around attributes. The organizer only replaces the content between the template tags.
+- Explicitly empty values such as `alt=""` or `title=""` stay empty on both native elements and Vue components.
+  Bare attributes such as `disabled` or `v-else` stay bare.
 - If a file or directory cannot be processed, the organizer reports the error and continues where possible. The run
   exits with code `1`; changes already written to other files are not rolled back.
 

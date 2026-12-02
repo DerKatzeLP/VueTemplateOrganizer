@@ -153,11 +153,34 @@ function logConfigError(configType, fileName) {
 /**
  * Parses HTML template with specific options.
  * @param {string} template - Template string to parse
- * @returns {Object[]} Parsed DOM tree
+ * @param {string} emptyValueMarker - Placeholder for an explicitly empty attribute value
+ * @returns {{dom: Object[], selfClosingNodes: WeakSet<Object>}} Parsed DOM tree and explicit self-closing nodes
  */
-function parseTemplate(template) {
-    const handler = new DomHandler()
-    const parser = new htmlparser2.Parser(handler, {
+function parseTemplate(template, emptyValueMarker) {
+    const selfClosingNodes = new WeakSet()
+    const handler = new DomHandler(undefined, undefined, (node) => {
+        if (parser.isSelfClosing) selfClosingNodes.add(node)
+    })
+    const emptyAttributes = new Map()
+    const handleOpenTag = handler.onopentag.bind(handler)
+
+    // The parser's attribute map uses '' for both bare attributes and explicit empty values.
+    handler.onattribute = (name, value, quote) => {
+        if (value === '' && !emptyAttributes.has(name)) {
+            emptyAttributes.set(name, quote !== undefined)
+        }
+    }
+    handler.onopentag = (name, attributes) => {
+        for (const [attributeName, hasValue] of emptyAttributes) {
+            if (hasValue && attributes[attributeName] === '') {
+                attributes[attributeName] = emptyValueMarker
+            }
+        }
+        emptyAttributes.clear()
+        handleOpenTag(name, attributes)
+    }
+
+    const parser = new TemplateParser(handler, {
         lowerCaseTags: false,
         lowerCaseAttributeNames: false,
         recognizeSelfClosing: true,
@@ -167,7 +190,17 @@ function parseTemplate(template) {
     parser.write(template)
     parser.end()
 
-    return handler.dom
+    return {dom: handler.dom, selfClosingNodes}
+}
+
+class TemplateParser extends htmlparser2.Parser {
+    isSelfClosing = false
+
+    onselfclosingtag(endIndex) {
+        this.isSelfClosing = true
+        super.onselfclosingtag(endIndex)
+        this.isSelfClosing = false
+    }
 }
 
 const attributeSortPriorities = new Map()
@@ -240,6 +273,11 @@ function applyPostProcessing(template) {
         .replace(QUOTE_REGEX, '"')
 }
 
+function unusedMarker(template, marker) {
+    while (template.includes(marker)) marker += '_'
+    return marker
+}
+
 /**
  * Sorts element attributes in template.
  * @param {string} _vueFileName - Name of Vue file (retained for API compatibility)
@@ -249,8 +287,18 @@ function applyPostProcessing(template) {
 export function sortElementAttributes(_vueFileName, template) {
     if (!config.sortVueFiles) return template
 
-    const dom = parseTemplate(template)
+    // A non-empty marker makes the serializer emit quotes only where an empty value was explicit.
+    const emptyValueMarker = unusedMarker(template, '__TMPO_EMPTY_ATTR__')
+    const selfClosingMarker = unusedMarker(template, '__TMPO_SELF_CLOSING__')
+    const {dom, selfClosingNodes} = parseTemplate(template, emptyValueMarker)
     dom.forEach(sortNodeAttributes)
+
+    function markSelfClosingNodes(node) {
+        if (selfClosingNodes.has(node)) node.attribs[selfClosingMarker] = ''
+        node.children?.forEach(markSelfClosingNodes)
+    }
+
+    dom.forEach(markSelfClosingNodes)
 
     const templateResult = render(dom, {
         selfClosingTags: true,
@@ -259,7 +307,11 @@ export function sortElementAttributes(_vueFileName, template) {
         decodeEntities: false
     })
 
-    return applyPostProcessing(templateResult)
+    // The HTML serializer expands self-closing components to an empty tag pair.
+    const selfClosingSuffix = new RegExp(` ${selfClosingMarker}(?:\\s*/>|></[^>]+>)`, 'g')
+    return applyPostProcessing(
+        templateResult.replace(selfClosingSuffix, ' />').replaceAll(emptyValueMarker, '')
+    )
 }
 
 /**

@@ -31,7 +31,78 @@ test('sorts templates without deleting empty or valueless attributes', async (t)
     assert.match(first.stdout, /completed successfully/)
     assert.equal(
         await readFile(file, 'utf8'),
-        `<template><div v-if="ready"></div><button v-else id="example" class disabled>=""</button></template>\n`
+        `<template><div v-if="ready"></div><button v-else id="example" class="" disabled>=""</button></template>\n`
+    )
+
+    const second = runOrganizer(root)
+    assert.equal(second.status, 0, second.stderr)
+    assert.doesNotMatch(second.stdout, /has been edited/)
+})
+
+test('keeps an explicit empty Card prop while sorting attributes', async (t) => {
+    const root = await createProject(t)
+    const file = path.join(root, 'CardExample.vue')
+    await writeFile(
+        file,
+        `<template><Card :loadingState="loading" title="" v-if="loading || dataAvailable"><span title=''></span><span title></span></Card></template>\n`
+    )
+
+    const expected = `<template><Card v-if="loading || dataAvailable" :loadingState="loading" title=""><span title=""></span><span title></span></Card></template>\n`
+    const first = runOrganizer(root)
+    assert.equal(first.status, 0, first.stderr)
+    assert.equal(await readFile(file, 'utf8'), expected)
+
+    const second = runOrganizer(root)
+    assert.equal(second.status, 0, second.stderr)
+    assert.doesNotMatch(second.stdout, /has been edited/)
+    assert.equal(await readFile(file, 'utf8'), expected)
+})
+
+test('preserves explicit empty values on native HTML and SVG elements', async (t) => {
+    const root = await createProject(t)
+    const file = path.join(root, 'NativeAttributes.vue')
+    await writeFile(
+        file,
+        `<template><img alt="" id="icon" src="icon.svg" />` +
+            `<input value='' id="field" disabled />` +
+            `<svg><path data-label="" id="shape" /></svg></template>`
+    )
+
+    const expected =
+        `<template><img id="icon" alt="" src="icon.svg" />` +
+        `<input id="field" value="" disabled />` +
+        `<svg><path id="shape" data-label="" /></svg></template>`
+    const first = runOrganizer(root)
+    assert.equal(first.status, 0, first.stderr)
+    assert.equal(await readFile(file, 'utf8'), expected)
+
+    const second = runOrganizer(root)
+    assert.equal(second.status, 0, second.stderr)
+    assert.doesNotMatch(second.stdout, /has been edited/)
+})
+
+test('preserves self-closing components and leaves explicit tag pairs intact', async (t) => {
+    const root = await createProject(t)
+    const file = path.join(root, 'SelfClosing.vue')
+    const unchanged = path.join(root, 'Unchanged.vue')
+    const original = '<template><Card :loadingState="loading" /></template>'
+    await writeFile(unchanged, original)
+    await writeFile(
+        file,
+        '<template><div><Card title="" :loadingState="loading" v-if="loading" />' +
+        '<Card :loadingState="loading"></Card><Card url=path/></Card>' +
+        '<input disabled /><span data-test="/>">text</span></div></template>'
+    )
+
+    const first = runOrganizer(root)
+    assert.equal(first.status, 0, first.stderr)
+    assert.doesNotMatch(first.stdout, /Unchanged\.vue/)
+    assert.equal(await readFile(unchanged, 'utf8'), original)
+    assert.equal(
+        await readFile(file, 'utf8'),
+        '<template><div><Card v-if="loading" title="" :loadingState="loading" />' +
+        '<Card :loadingState="loading"></Card><Card url="path/"></Card>' +
+        '<input disabled /><span data-test="/>">text</span></div></template>'
     )
 
     const second = runOrganizer(root)
