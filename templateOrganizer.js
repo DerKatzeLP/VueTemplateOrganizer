@@ -73,7 +73,7 @@ try {
         console.error('# Please add a valid grouping.tmporg.json                   #')
         console.log('# Add the file to your root folder: ./sorting.tmporg.json  #')
         console.log('# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #\x1b[0m')
-        process.exit(0)
+        process.exit(1)
     }
 }
 
@@ -93,7 +93,7 @@ try {
         console.error('# Please add a valid config.tmporg.json                   #')
         console.log('# Add the file to your root folder: ./config.tmporg.json  #')
         console.log('# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #\x1b[0m')
-        process.exit(0)
+        process.exit(1)
     }
 }
 
@@ -185,7 +185,7 @@ function getAttributeSortPriority(attributeName) {
  * Sorts node attributes according to configuration.
  * @param {Object} node - DOM node to process
  */
-function sortNodeAttributes(vueFileName, node) {
+function sortNodeAttributes(node) {
     if (node.nodeType !== NODE_TYPE_ELEMENT) return
 
     const sortedAttributes = Object.keys(node.attribs)
@@ -203,7 +203,7 @@ function sortNodeAttributes(vueFileName, node) {
 
     // Recursively sort child nodes
     if (node.children) {
-        node.children.forEach((innerNode) => sortNodeAttributes(vueFileName, innerNode))
+        node.children.forEach(sortNodeAttributes)
     }
 }
 
@@ -223,12 +223,6 @@ function processAttribute(node, name, value) {
     } else if (name.startsWith('#')) {
         node.attribs['temp-slot'] = name.slice(1) + (value ? `="${value}"` : '')
     } else {
-        if (!value || value == '') {
-            console.log(
-                `⚠️ Deleted Key without value name: ${name} | value: ${value} in File ${vueFileName}`
-            )
-            return
-        }
         node.attribs[name] = value
     }
 }
@@ -244,19 +238,19 @@ function applyPostProcessing(template) {
         .replace(SLOT_REGEX, (_match, p1) => `#${p1}`)
         .replace(V_SLOT_REGEX, (_match, p1) => `v-slot:${p1}`)
         .replace(QUOTE_REGEX, '"')
-        .replace(/=""/, '')
 }
 
 /**
  * Sorts element attributes in template.
+ * @param {string} _vueFileName - Name of Vue file (retained for API compatibility)
  * @param {string} template - Template to sort
  * @returns {string} Sorted template
  */
-export function sortElementAttributes(vueFileName, template) {
+export function sortElementAttributes(_vueFileName, template) {
     if (!config.sortVueFiles) return template
 
     const dom = parseTemplate(template)
-    dom.forEach((innerNode) => sortNodeAttributes(vueFileName, innerNode))
+    dom.forEach(sortNodeAttributes)
 
     const templateResult = render(dom, {
         selfClosingTags: true,
@@ -301,8 +295,9 @@ async function replaceTemplateInVueSFC(filePath, vueFileName = 'xyz.vue') {
 
         if (!templateInfo) {
             console.error(
-                `${COLORS.RED}The template content of ${vueFileName} was not found.${COLORS.RESET}`
+                `${COLORS.RED}The template content of ${filePath} was not found.${COLORS.RESET}`
             )
+            process.exitCode = 1
             return
         }
 
@@ -320,7 +315,8 @@ async function replaceTemplateInVueSFC(filePath, vueFileName = 'xyz.vue') {
             console.log(`--> File ${COLORS.YELLOW}${vueFileName}${COLORS.RESET} has been edited`)
         }
     } catch (error) {
-        console.error(`Error updating the file ${vueFileName}:`, error.message)
+        console.error(`Error updating the file ${filePath}:`, error.message)
+        process.exitCode = 1
     }
 }
 
@@ -341,7 +337,8 @@ async function processVueFilesInDirectory(folderPath) {
 
         return entries
     } catch (error) {
-        console.error(`${COLORS.RED}Error processing Vue files:${COLORS.RESET}`, error.message)
+        console.error(`${COLORS.RED}Error processing Vue files in ${folderPath}:${COLORS.RESET}`, error.message)
+        process.exitCode = 1
         return []
     }
 }
@@ -361,7 +358,8 @@ async function processSubdirectories(folderPath, entries) {
                 await processAllVueFiles(filePath)
             }
         } catch (error) {
-            console.error(`Error processing subdirectory ${entry.name}:`, error.message)
+            console.error(`Error processing subdirectory ${filePath}:`, error.message)
+            process.exitCode = 1
         }
     }
 }

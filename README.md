@@ -94,8 +94,10 @@ With the order above, `v-if` comes first, followed by `@click` and `class`:
   attributes, such as `<template lang="pug">`.
 - Serialization can normalize formatting, for example by expanding self-closing component tags. The organizer only
   replaces the content between the template tags; scripts and styles are not reformatted.
-- Some empty or valueless attributes, such as `disabled` or `v-else`, can cause processing to fail for that file. The
-  file is left unchanged and an error is printed.
+- Empty or valueless attributes, such as `disabled` or `v-else`, are retained. Empty values may be serialized without
+  `=""`.
+- If a file or directory cannot be processed, the organizer reports the error and continues where possible. The run
+  exits with code `1`; changes already written to other files are not rolled back.
 
 ## 🤝 Contributing
 
