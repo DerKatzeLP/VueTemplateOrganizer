@@ -5,7 +5,7 @@
 
 Keep Vue templates consistent: VueTemplateOrganizer sorts the **attributes on each element** inside a Vue Single File
 Component (SFC) according to a configurable order. It scans the target folder recursively and writes only files whose
-template output changed.
+template output changed. Vue files without a template are skipped without reporting an error.
 
 ## 🚀 Quick start
 
@@ -47,7 +47,7 @@ using the CLI.
 ```
 
 | Option           | Bundled value | Description                                                                                                                                                                  |
-| ---------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|------------------|---------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `showLogFiles`   | `true`        | Log each file actually rewritten.                                                                                                                                            |
 | `showLogFolders` | `false`       | Log each processed folder.                                                                                                                                                   |
 | `sortVueFiles`   | `true`        | Sort template attributes. When `false`, no files are rewritten.                                                                                                              |
@@ -58,7 +58,14 @@ using the CLI.
 List attribute names from highest to lowest priority:
 
 ```json
-["v-if", ":id", "@click", "id", "class", "type"]
+[
+  "v-if",
+  ":id",
+  "@click",
+  "id",
+  "class",
+  "type"
+]
 ```
 
 Names are matched exactly. Unlisted attributes follow the listed ones and retain their relative order. Entries such as

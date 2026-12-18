@@ -317,17 +317,19 @@ export function sortElementAttributes(_vueFileName, template) {
 /**
  * Extracts template content from Vue SFC.
  * @param {string} htmlContent - Vue file content
- * @returns {Object|null} Template info or null if not found
+ * @param {string} filePath - Path used in error messages
+ * @returns {Object|null} Template info or null if both tags are absent
  */
-function extractTemplateContent(htmlContent) {
-    const templateStart = htmlContent.search(TEMPLATE_TAG_START)
+function extractTemplateContent(htmlContent, filePath) {
+    const templateStart = htmlContent.indexOf(TEMPLATE_TAG_START)
     const templateEnd = htmlContent.lastIndexOf(TEMPLATE_TAG_END)
-
-    if (templateStart === -1 || templateEnd === -1) {
-        return null
-    }
+    if (templateStart === -1 && templateEnd === -1) return null
 
     const contentStart = templateStart + TEMPLATE_TAG_START.length
+    if (templateStart === -1 || templateEnd < contentStart) {
+        throw new Error(`The template content of ${filePath} was not found.`)
+    }
+
     return {
         content: htmlContent.substring(contentStart, templateEnd),
         start: contentStart,
@@ -343,15 +345,8 @@ function extractTemplateContent(htmlContent) {
 async function replaceTemplateInVueSFC(filePath, vueFileName = 'xyz.vue') {
     try {
         const htmlContent = await fsp.readFile(filePath, 'utf-8')
-        const templateInfo = extractTemplateContent(htmlContent)
-
-        if (!templateInfo) {
-            console.error(
-                `${COLORS.RED}The template content of ${filePath} was not found.${COLORS.RESET}`
-            )
-            process.exitCode = 1
-            return
-        }
+        const templateInfo = extractTemplateContent(htmlContent, filePath)
+        if (!templateInfo) return
 
         const sortedTemplateContent = sortElementAttributes(vueFileName, templateInfo.content)
         if (sortedTemplateContent === templateInfo.content) return

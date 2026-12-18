@@ -64,8 +64,8 @@ test('preserves explicit empty values on native HTML and SVG elements', async (t
     await writeFile(
         file,
         `<template><img alt="" id="icon" src="icon.svg" />` +
-            `<input value='' id="field" disabled />` +
-            `<svg><path data-label="" id="shape" /></svg></template>`
+        `<input value='' id="field" disabled />` +
+        `<svg><path data-label="" id="shape" /></svg></template>`
     )
 
     const expected =
@@ -108,6 +108,26 @@ test('preserves self-closing components and leaves explicit tag pairs intact', a
     const second = runOrganizer(root)
     assert.equal(second.status, 0, second.stderr)
     assert.doesNotMatch(second.stdout, /has been edited/)
+})
+
+test('skips script-only Vue files and still sorts other templates', async (t) => {
+    const root = await createProject(t)
+    const scriptOnly = path.join(root, 'RenderOnly.vue')
+    const withTemplate = path.join(root, 'WithTemplate.vue')
+    const original = '<script>export default { render: () => null }</script>\r\n'
+    await writeFile(scriptOnly, original)
+    await writeFile(withTemplate, '<template><div class="card" id="item"></div></template>')
+
+    const result = runOrganizer(root)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stderr, '')
+    assert.match(result.stdout, /completed successfully/)
+    assert.doesNotMatch(result.stdout, /RenderOnly\.vue/)
+    assert.equal(await readFile(scriptOnly, 'utf8'), original)
+    assert.equal(
+        await readFile(withTemplate, 'utf8'),
+        '<template><div id="item" class="card"></div></template>'
+    )
 })
 
 test('reports a file error without abandoning the rest of the project', async (t) => {
