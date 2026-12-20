@@ -1,8 +1,8 @@
 import render from 'dom-serializer'
-import {readFileSync} from 'fs'
+import { readFileSync } from 'fs'
 import fsp from 'fs/promises'
 import * as htmlparser2 from 'htmlparser2'
-import {DomHandler} from 'htmlparser2'
+import { DomHandler } from 'htmlparser2'
 import path from 'path'
 
 // Constants
@@ -20,10 +20,10 @@ const CONFIG_FILES = ['config.tmporg.json', 'config.json']
 
 // Colors for console output
 const COLORS = {
-    RED: '\x1b[31m',
-    YELLOW: '\x1b[33m',
-    WHITE_BG_RED: '\x1b[47m\x1b[31m',
-    RESET: '\x1b[0m'
+  RED: '\x1b[31m',
+  YELLOW: '\x1b[33m',
+  WHITE_BG_RED: '\x1b[47m\x1b[31m',
+  RESET: '\x1b[0m'
 }
 
 /**
@@ -31,12 +31,12 @@ const COLORS = {
  * @returns {string|null} The provided root path or null if not specified
  */
 function parseRootArgument() {
-    const args = process.argv.slice(2)
-    const rootIndex = args.findIndex((arg) => arg === '--root')
-    if (rootIndex !== -1 && args[rootIndex + 1]) {
-        return path.resolve(args[rootIndex + 1])
-    }
-    return null
+  const args = process.argv.slice(2)
+  const rootIndex = args.findIndex((arg) => arg === '--root')
+  if (rootIndex !== -1 && args[rootIndex + 1]) {
+    return path.resolve(args[rootIndex + 1])
+  }
+  return null
 }
 
 /**
@@ -45,11 +45,11 @@ function parseRootArgument() {
  * @returns {string} Project root path
  */
 function getProjectRoot() {
-    const argRoot = parseRootArgument()
-    if (argRoot) return argRoot
+  const argRoot = parseRootArgument()
+  if (argRoot) return argRoot
 
-    let root = process.cwd().split('node_modules')[0]
-    return root.endsWith('/') ? root.slice(0, -1) : root
+  let root = process.cwd().split('node_modules')[0]
+  return root.endsWith('/') ? root.slice(0, -1) : root
 }
 
 /**
@@ -63,18 +63,18 @@ let projectRoot = getProjectRoot()
  */
 let elementAttributeSorting = null
 try {
-    elementAttributeSorting = JSON.parse(readFileSync(projectRoot + '/sorting.tmporg.json'))
+  elementAttributeSorting = JSON.parse(readFileSync(projectRoot + '/sorting.tmporg.json'))
 } catch {
-    try {
-        elementAttributeSorting = JSON.parse(readFileSync('./sorting.json'))
-    } catch {
-        console.log('\x1b[47m\x1b[31m# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #')
-        console.error('# Could not load grouping file.                             #')
-        console.error('# Please add a valid grouping.tmporg.json                   #')
-        console.log('# Add the file to your root folder: ./sorting.tmporg.json  #')
-        console.log('# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #\x1b[0m')
-        process.exit(1)
-    }
+  try {
+    elementAttributeSorting = JSON.parse(readFileSync('./sorting.json'))
+  } catch {
+    console.log('\x1b[47m\x1b[31m# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #')
+    console.error('# Could not load grouping file.                             #')
+    console.error('# Please add a valid grouping.tmporg.json                   #')
+    console.log('# Add the file to your root folder: ./sorting.tmporg.json  #')
+    console.log('# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #\x1b[0m')
+    process.exit(1)
+  }
 }
 
 /**
@@ -83,23 +83,23 @@ try {
  */
 let config = null
 try {
-    config = JSON.parse(readFileSync(projectRoot + '/config.tmporg.json'))
+  config = JSON.parse(readFileSync(projectRoot + '/config.tmporg.json'))
 } catch {
-    try {
-        config = JSON.parse(readFileSync('./config.json'))
-    } catch {
-        console.log('\x1b[47m\x1b[31m# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #')
-        console.error('# Could not load config file.                             #')
-        console.error('# Please add a valid config.tmporg.json                   #')
-        console.log('# Add the file to your root folder: ./config.tmporg.json  #')
-        console.log('# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #\x1b[0m')
-        process.exit(1)
-    }
+  try {
+    config = JSON.parse(readFileSync('./config.json'))
+  } catch {
+    console.log('\x1b[47m\x1b[31m# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #')
+    console.error('# Could not load config file.                             #')
+    console.error('# Please add a valid config.tmporg.json                   #')
+    console.log('# Add the file to your root folder: ./config.tmporg.json  #')
+    console.log('# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #\x1b[0m')
+    process.exit(1)
+  }
 }
 
 // Apply vueFolderPath from config only if no --root argument was given
 if (!parseRootArgument()) {
-    projectRoot = projectRoot + config.vueFolderPath.toString()
+  projectRoot = projectRoot + config.vueFolderPath.toString()
 }
 
 /**
@@ -109,19 +109,19 @@ if (!parseRootArgument()) {
  * @returns {Promise<object>} Parsed configuration object
  */
 async function loadConfigFile(fileNames, configType) {
-    const files = fileNames.map((name) => `${projectRoot}/${name}`)
+  const files = fileNames.map((name) => `${projectRoot}/${name}`)
 
-    for (const [idx, file] of files.entries()) {
-        try {
-            return JSON.parse(await fsp.readFile(file))
-        } catch (err) {
-            if (idx === 0) {
-                logConfigError(configType, fileNames[0])
-            }
-        }
+  for (const [idx, file] of files.entries()) {
+    try {
+      return JSON.parse(await fsp.readFile(file))
+    } catch (err) {
+      if (idx === 0) {
+        logConfigError(configType, fileNames[0])
+      }
     }
+  }
 
-    throw new Error(`Could not load ${configType} file. Please add a valid ${fileNames[0]}`)
+  throw new Error(`Could not load ${configType} file. Please add a valid ${fileNames[0]}`)
 }
 
 /**
@@ -130,24 +130,24 @@ async function loadConfigFile(fileNames, configType) {
  * @param {string} fileName - Name of the config file
  */
 function logConfigError(configType, fileName) {
-    const border = '# # # # # # # # # # # # # # # # # # # # # # # # # # # # # #'
-    console.log(`${COLORS.WHITE_BG_RED}${border}`)
-    console.error(
-        `# Could not load ${configType} file.${' '.repeat(Math.max(0, 35 - configType.length))}#`
-    )
-    console.error(
-        `# Trying to use fallback ${fileName.split('.')[0]}.json${' '.repeat(
-            Math.max(0, 28 - fileName.split('.')[0].length)
-        )}#`
-    )
-    console.error(`# Please add a valid ${fileName}${' '.repeat(Math.max(0, 37 - fileName.length))}#`)
-    console.log(
-        `# Add the file to your root folder: ./${fileName}${' '.repeat(
-            Math.max(0, 20 - fileName.length)
-        )}#`
-    )
-    console.log(`${border}${COLORS.RESET}`)
-    console.log('')
+  const border = '# # # # # # # # # # # # # # # # # # # # # # # # # # # # # #'
+  console.log(`${COLORS.WHITE_BG_RED}${border}`)
+  console.error(
+    `# Could not load ${configType} file.${' '.repeat(Math.max(0, 35 - configType.length))}#`
+  )
+  console.error(
+    `# Trying to use fallback ${fileName.split('.')[0]}.json${' '.repeat(
+      Math.max(0, 28 - fileName.split('.')[0].length)
+    )}#`
+  )
+  console.error(`# Please add a valid ${fileName}${' '.repeat(Math.max(0, 37 - fileName.length))}#`)
+  console.log(
+    `# Add the file to your root folder: ./${fileName}${' '.repeat(
+      Math.max(0, 20 - fileName.length)
+    )}#`
+  )
+  console.log(`${border}${COLORS.RESET}`)
+  console.log('')
 }
 
 /**
@@ -157,61 +157,61 @@ function logConfigError(configType, fileName) {
  * @returns {{dom: Object[], selfClosingNodes: WeakSet<Object>}} Parsed DOM tree and explicit self-closing nodes
  */
 function parseTemplate(template, emptyValueMarker) {
-    const selfClosingNodes = new WeakSet()
-    const handler = new DomHandler(undefined, undefined, (node) => {
-        if (parser.isSelfClosing) selfClosingNodes.add(node)
-    })
-    const emptyAttributes = new Map()
-    const handleOpenTag = handler.onopentag.bind(handler)
+  const selfClosingNodes = new WeakSet()
+  const handler = new DomHandler(undefined, undefined, (node) => {
+    if (parser.isSelfClosing) selfClosingNodes.add(node)
+  })
+  const emptyAttributes = new Map()
+  const handleOpenTag = handler.onopentag.bind(handler)
 
-    // The parser's attribute map uses '' for both bare attributes and explicit empty values.
-    handler.onattribute = (name, value, quote) => {
-        if (value === '' && !emptyAttributes.has(name)) {
-            emptyAttributes.set(name, quote !== undefined)
-        }
+  // The parser's attribute map uses '' for both bare attributes and explicit empty values.
+  handler.onattribute = (name, value, quote) => {
+    if (value === '' && !emptyAttributes.has(name)) {
+      emptyAttributes.set(name, quote !== undefined)
     }
-    handler.onopentag = (name, attributes) => {
-        for (const [attributeName, hasValue] of emptyAttributes) {
-            if (hasValue && attributes[attributeName] === '') {
-                attributes[attributeName] = emptyValueMarker
-            }
-        }
-        emptyAttributes.clear()
-        handleOpenTag(name, attributes)
+  }
+  handler.onopentag = (name, attributes) => {
+    for (const [attributeName, hasValue] of emptyAttributes) {
+      if (hasValue && attributes[attributeName] === '') {
+        attributes[attributeName] = emptyValueMarker
+      }
     }
+    emptyAttributes.clear()
+    handleOpenTag(name, attributes)
+  }
 
-    const parser = new TemplateParser(handler, {
-        lowerCaseTags: false,
-        lowerCaseAttributeNames: false,
-        recognizeSelfClosing: true,
-        decodeEntities: false
-    })
+  const parser = new TemplateParser(handler, {
+    lowerCaseTags: false,
+    lowerCaseAttributeNames: false,
+    recognizeSelfClosing: true,
+    decodeEntities: false
+  })
 
-    parser.write(template)
-    parser.end()
+  parser.write(template)
+  parser.end()
 
-    return {dom: handler.dom, selfClosingNodes}
+  return { dom: handler.dom, selfClosingNodes }
 }
 
 class TemplateParser extends htmlparser2.Parser {
-    isSelfClosing = false
+  isSelfClosing = false
 
-    onselfclosingtag(endIndex) {
-        this.isSelfClosing = true
-        super.onselfclosingtag(endIndex)
-        this.isSelfClosing = false
-    }
+  onselfclosingtag(endIndex) {
+    this.isSelfClosing = true
+    super.onselfclosingtag(endIndex)
+    this.isSelfClosing = false
+  }
 }
 
 const attributeSortPriorities = new Map()
 for (const [index, name] of elementAttributeSorting.entries()) {
-    if (!attributeSortPriorities.has(name)) {
-        attributeSortPriorities.set(name, index)
-    }
+  if (!attributeSortPriorities.has(name)) {
+    attributeSortPriorities.set(name, index)
+  }
 }
 
 function getAttributeSortPriority(attributeName) {
-    return attributeSortPriorities.get(attributeName) ?? Infinity
+  return attributeSortPriorities.get(attributeName) ?? Infinity
 }
 
 /**
@@ -219,25 +219,25 @@ function getAttributeSortPriority(attributeName) {
  * @param {Object} node - DOM node to process
  */
 function sortNodeAttributes(node) {
-    if (node.nodeType !== NODE_TYPE_ELEMENT) return
+  if (node.nodeType !== NODE_TYPE_ELEMENT) return
 
-    const sortedAttributes = Object.keys(node.attribs)
-        .map((key) => ({name: key, value: node.attribs[key]}))
-        .sort((a, b) => {
-            const priorityA = getAttributeSortPriority(a.name)
-            const priorityB = getAttributeSortPriority(b.name)
-            return priorityA - priorityB
-        })
-
-    node.attribs = {}
-    sortedAttributes.forEach(({name, value}) => {
-        processAttribute(node, name, value)
+  const sortedAttributes = Object.keys(node.attribs)
+    .map((key) => ({ name: key, value: node.attribs[key] }))
+    .sort((a, b) => {
+      const priorityA = getAttributeSortPriority(a.name)
+      const priorityB = getAttributeSortPriority(b.name)
+      return priorityA - priorityB
     })
 
-    // Recursively sort child nodes
-    if (node.children) {
-        node.children.forEach(sortNodeAttributes)
-    }
+  node.attribs = {}
+  sortedAttributes.forEach(({ name, value }) => {
+    processAttribute(node, name, value)
+  })
+
+  // Recursively sort child nodes
+  if (node.children) {
+    node.children.forEach(sortNodeAttributes)
+  }
 }
 
 /**
@@ -247,17 +247,17 @@ function sortNodeAttributes(node) {
  * @param {string} value - Attribute value
  */
 function processAttribute(node, name, value) {
-    if (name.startsWith('@')) {
-        node.attribs[name.replace(/^[@:]/, 'v-on:')] = value
-    } else if (name.startsWith('v-slot:')) {
-        node.attribs['temp-v-slot'] = name.replace('v-slot:', '') + (value ? `="${value}"` : '')
-    } else if (name.startsWith('v-slot=')) {
-        node.attribs['temp-v-slot'] = name.replace('v-slot=', '') + (value ? `="${value}"` : '')
-    } else if (name.startsWith('#')) {
-        node.attribs['temp-slot'] = name.slice(1) + (value ? `="${value}"` : '')
-    } else {
-        node.attribs[name] = value
-    }
+  if (name.startsWith('@')) {
+    node.attribs[name.replace(/^[@:]/, 'v-on:')] = value
+  } else if (name.startsWith('v-slot:')) {
+    node.attribs['temp-v-slot'] = name.replace('v-slot:', '') + (value ? `="${value}"` : '')
+  } else if (name.startsWith('v-slot=')) {
+    node.attribs['temp-v-slot'] = name.replace('v-slot=', '') + (value ? `="${value}"` : '')
+  } else if (name.startsWith('#')) {
+    node.attribs['temp-slot'] = name.slice(1) + (value ? `="${value}"` : '')
+  } else {
+    node.attribs[name] = value
+  }
 }
 
 /**
@@ -266,16 +266,16 @@ function processAttribute(node, name, value) {
  * @returns {string} Processed template
  */
 function applyPostProcessing(template) {
-    return template
-        .replace(/v-on:/g, '@')
-        .replace(SLOT_REGEX, (_match, p1) => `#${p1}`)
-        .replace(V_SLOT_REGEX, (_match, p1) => `v-slot:${p1}`)
-        .replace(QUOTE_REGEX, '"')
+  return template
+    .replace(/v-on:/g, '@')
+    .replace(SLOT_REGEX, (_match, p1) => `#${p1}`)
+    .replace(V_SLOT_REGEX, (_match, p1) => `v-slot:${p1}`)
+    .replace(QUOTE_REGEX, '"')
 }
 
 function unusedMarker(template, marker) {
-    while (template.includes(marker)) marker += '_'
-    return marker
+  while (template.includes(marker)) marker += '_'
+  return marker
 }
 
 /**
@@ -285,33 +285,33 @@ function unusedMarker(template, marker) {
  * @returns {string} Sorted template
  */
 export function sortElementAttributes(_vueFileName, template) {
-    if (!config.sortVueFiles) return template
+  if (!config.sortVueFiles) return template
 
-    // A non-empty marker makes the serializer emit quotes only where an empty value was explicit.
-    const emptyValueMarker = unusedMarker(template, '__TMPO_EMPTY_ATTR__')
-    const selfClosingMarker = unusedMarker(template, '__TMPO_SELF_CLOSING__')
-    const {dom, selfClosingNodes} = parseTemplate(template, emptyValueMarker)
-    dom.forEach(sortNodeAttributes)
+  // A non-empty marker makes the serializer emit quotes only where an empty value was explicit.
+  const emptyValueMarker = unusedMarker(template, '__TMPO_EMPTY_ATTR__')
+  const selfClosingMarker = unusedMarker(template, '__TMPO_SELF_CLOSING__')
+  const { dom, selfClosingNodes } = parseTemplate(template, emptyValueMarker)
+  dom.forEach(sortNodeAttributes)
 
-    function markSelfClosingNodes(node) {
-        if (selfClosingNodes.has(node)) node.attribs[selfClosingMarker] = ''
-        node.children?.forEach(markSelfClosingNodes)
-    }
+  function markSelfClosingNodes(node) {
+    if (selfClosingNodes.has(node)) node.attribs[selfClosingMarker] = ''
+    node.children?.forEach(markSelfClosingNodes)
+  }
 
-    dom.forEach(markSelfClosingNodes)
+  dom.forEach(markSelfClosingNodes)
 
-    const templateResult = render(dom, {
-        selfClosingTags: true,
-        emptyAttrs: false,
-        encodeEntities: false,
-        decodeEntities: false
-    })
+  const templateResult = render(dom, {
+    selfClosingTags: true,
+    emptyAttrs: false,
+    encodeEntities: false,
+    decodeEntities: false
+  })
 
-    // The HTML serializer expands self-closing components to an empty tag pair.
-    const selfClosingSuffix = new RegExp(` ${selfClosingMarker}(?:\\s*/>|></[^>]+>)`, 'g')
-    return applyPostProcessing(
-        templateResult.replace(selfClosingSuffix, ' />').replaceAll(emptyValueMarker, '')
-    )
+  // The HTML serializer expands self-closing components to an empty tag pair.
+  const selfClosingSuffix = new RegExp(` ${selfClosingMarker}(?:\\s*/>|></[^>]+>)`, 'g')
+  return applyPostProcessing(
+    templateResult.replace(selfClosingSuffix, ' />').replaceAll(emptyValueMarker, '')
+  )
 }
 
 /**
@@ -321,20 +321,20 @@ export function sortElementAttributes(_vueFileName, template) {
  * @returns {Object|null} Template info or null if both tags are absent
  */
 function extractTemplateContent(htmlContent, filePath) {
-    const templateStart = htmlContent.indexOf(TEMPLATE_TAG_START)
-    const templateEnd = htmlContent.lastIndexOf(TEMPLATE_TAG_END)
-    if (templateStart === -1 && templateEnd === -1) return null
+  const templateStart = htmlContent.indexOf(TEMPLATE_TAG_START)
+  const templateEnd = htmlContent.lastIndexOf(TEMPLATE_TAG_END)
+  if (templateStart === -1 && templateEnd === -1) return null
 
-    const contentStart = templateStart + TEMPLATE_TAG_START.length
-    if (templateStart === -1 || templateEnd < contentStart) {
-        throw new Error(`The template content of ${filePath} was not found.`)
-    }
+  const contentStart = templateStart + TEMPLATE_TAG_START.length
+  if (templateStart === -1 || templateEnd < contentStart) {
+    throw new Error(`The template content of ${filePath} was not found.`)
+  }
 
-    return {
-        content: htmlContent.substring(contentStart, templateEnd),
-        start: contentStart,
-        end: templateEnd
-    }
+  return {
+    content: htmlContent.substring(contentStart, templateEnd),
+    start: contentStart,
+    end: templateEnd
+  }
 }
 
 /**
@@ -343,28 +343,28 @@ function extractTemplateContent(htmlContent, filePath) {
  * @param {string} vueFileName - Name of Vue file
  */
 async function replaceTemplateInVueSFC(filePath, vueFileName = 'xyz.vue') {
-    try {
-        const htmlContent = await fsp.readFile(filePath, 'utf-8')
-        const templateInfo = extractTemplateContent(htmlContent, filePath)
-        if (!templateInfo) return
+  try {
+    const htmlContent = await fsp.readFile(filePath, 'utf-8')
+    const templateInfo = extractTemplateContent(htmlContent, filePath)
+    if (!templateInfo) return
 
-        const sortedTemplateContent = sortElementAttributes(vueFileName, templateInfo.content)
-        if (sortedTemplateContent === templateInfo.content) return
+    const sortedTemplateContent = sortElementAttributes(vueFileName, templateInfo.content)
+    if (sortedTemplateContent === templateInfo.content) return
 
-        const updatedContent =
-            htmlContent.substring(0, templateInfo.start) +
-            sortedTemplateContent +
-            htmlContent.substring(templateInfo.end)
+    const updatedContent =
+      htmlContent.substring(0, templateInfo.start) +
+      sortedTemplateContent +
+      htmlContent.substring(templateInfo.end)
 
-        await fsp.writeFile(filePath, updatedContent, 'utf-8')
+    await fsp.writeFile(filePath, updatedContent, 'utf-8')
 
-        if (config.showLogFiles) {
-            console.log(`--> File ${COLORS.YELLOW}${vueFileName}${COLORS.RESET} has been edited`)
-        }
-    } catch (error) {
-        console.error(`Error updating the file ${filePath}:`, error.message)
-        process.exitCode = 1
+    if (config.showLogFiles) {
+      console.log(`--> File ${COLORS.YELLOW}${vueFileName}${COLORS.RESET} has been edited`)
     }
+  } catch (error) {
+    console.error(`Error updating the file ${filePath}:`, error.message)
+    process.exitCode = 1
+  }
 }
 
 /**
@@ -373,21 +373,24 @@ async function replaceTemplateInVueSFC(filePath, vueFileName = 'xyz.vue') {
  * @returns {Promise<import('fs').Dirent[]>} Directory entries
  */
 async function processVueFilesInDirectory(folderPath) {
-    try {
-        const entries = await fsp.readdir(folderPath, {withFileTypes: true})
+  try {
+    const entries = await fsp.readdir(folderPath, { withFileTypes: true })
 
-        for (const entry of entries) {
-            if (path.extname(entry.name) === VUE_FILE_EXTENSION) {
-                await replaceTemplateInVueSFC(path.join(folderPath, entry.name), entry.name)
-            }
-        }
-
-        return entries
-    } catch (error) {
-        console.error(`${COLORS.RED}Error processing Vue files in ${folderPath}:${COLORS.RESET}`, error.message)
-        process.exitCode = 1
-        return []
+    for (const entry of entries) {
+      if (path.extname(entry.name) === VUE_FILE_EXTENSION) {
+        await replaceTemplateInVueSFC(path.join(folderPath, entry.name), entry.name)
+      }
     }
+
+    return entries
+  } catch (error) {
+    console.error(
+      `${COLORS.RED}Error processing Vue files in ${folderPath}:${COLORS.RESET}`,
+      error.message
+    )
+    process.exitCode = 1
+    return []
+  }
 }
 
 /**
@@ -396,19 +399,19 @@ async function processVueFilesInDirectory(folderPath) {
  * @param {import('fs').Dirent[]} entries - Directory entries to process
  */
 async function processSubdirectories(folderPath, entries) {
-    for (const entry of entries) {
-        if (!entry.isDirectory() && !entry.isSymbolicLink()) continue
+  for (const entry of entries) {
+    if (!entry.isDirectory() && !entry.isSymbolicLink()) continue
 
-        const filePath = path.join(folderPath, entry.name)
-        try {
-            if (entry.isDirectory() || (await fsp.stat(filePath)).isDirectory()) {
-                await processAllVueFiles(filePath)
-            }
-        } catch (error) {
-            console.error(`Error processing subdirectory ${filePath}:`, error.message)
-            process.exitCode = 1
-        }
+    const filePath = path.join(folderPath, entry.name)
+    try {
+      if (entry.isDirectory() || (await fsp.stat(filePath)).isDirectory()) {
+        await processAllVueFiles(filePath)
+      }
+    } catch (error) {
+      console.error(`Error processing subdirectory ${filePath}:`, error.message)
+      process.exitCode = 1
     }
+  }
 }
 
 /**
@@ -416,13 +419,13 @@ async function processSubdirectories(folderPath, entries) {
  * @param {string} folderPath - Base folder path
  */
 export async function processAllVueFiles(folderPath) {
-    const entries = await processVueFilesInDirectory(folderPath)
-    await processSubdirectories(folderPath, entries)
+  const entries = await processVueFilesInDirectory(folderPath)
+  await processSubdirectories(folderPath, entries)
 
-    if (config.showLogFolders) {
-        console.log(`====> Folder ${COLORS.YELLOW}${folderPath}${COLORS.RESET} has been processed.`)
-        console.log(`- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - `)
-    }
+  if (config.showLogFolders) {
+    console.log(`====> Folder ${COLORS.YELLOW}${folderPath}${COLORS.RESET} has been processed.`)
+    console.log(`- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - `)
+  }
 }
 
 // Initialize processing
