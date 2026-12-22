@@ -47,7 +47,7 @@ using the CLI.
 ```
 
 | Option           | Bundled value | Description                                                                                                                                                                  |
-| ---------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|------------------|---------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `showLogFiles`   | `true`        | Log each file actually rewritten.                                                                                                                                            |
 | `showLogFolders` | `false`       | Log each processed folder.                                                                                                                                                   |
 | `sortVueFiles`   | `true`        | Sort template attributes. When `false`, no files are rewritten.                                                                                                              |
@@ -86,8 +86,8 @@ With the order above, `v-if` comes first, followed by `@click` and `class`:
 
 ## 📌 Current limitations
 
-- The organizer recognizes a plain `<template>` opening tag. It does not recognize top-level template tags with
-  attributes, such as `<template lang="pug">`.
+- Attributes on the top-level `<template>` tag are preserved. Only inline HTML templates are sorted; external
+  templates (`src`) and non-HTML template languages such as Pug are skipped.
 - Self-closing component tags stay self-closing. Serialization can still normalize formatting, such as spacing
   around attributes. The organizer only replaces the content between the template tags.
 - Explicitly empty values such as `alt=""` or `title=""` stay empty on both native elements and Vue components.
@@ -98,7 +98,8 @@ With the order above, `v-if` comes first, followed by `@click` and `class`:
 ## 🤝 Contributing
 
 Report bugs or suggest improvements in [GitHub Issues](https://github.com/DerKatzeLP/VueTemplateOrganizer/issues). The
-organizer uses [htmlparser2](https://github.com/fb55/htmlparser2) to parse templates
-and [dom-serializer](https://github.com/cheeriojs/dom-serializer) to render them.
+organizer uses [`@vue/compiler-sfc`](https://www.npmjs.com/package/@vue/compiler-sfc) to locate the template block,
+[htmlparser2](https://github.com/fb55/htmlparser2) to parse its contents, and
+[dom-serializer](https://github.com/cheeriojs/dom-serializer) to render them.
 
 Licensed under the [MIT License](LICENSE).
